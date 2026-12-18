@@ -1,3 +1,9 @@
 spring:
-  application:
-    name: ms-trafficlogmanager
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:sqlite:./data/trafficlogmanager.db}
+    driver-class-name: org.sqlite.JDBC
+  jpa:
+    database-platform: org.hibernate.community.dialect.SQLiteDialect
+    hibernate:
+      ddl-auto: update
+    show-sql: true

@@ -1,0 +1,31 @@
+services:
+  app:
+    build: .
+    container_name: trafficlogmanager
+    ports:
+      - "8080:8080"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:sqlite:/app/data/trafficlogmanager.db
+      SPRING_DATASOURCE_DRIVER_CLASS_NAME: org.sqlite.JDBC
+      SPRING_JPA_DATABASE_PLATFORM: org.hibernate.community.dialect.SQLiteDialect
+      TRAFFIC_LOGS_DIRECTORY: /app/traffic-data
+    volumes:
+      - ./data:/app/data
+      - ./traffic-data:/app/traffic-data
+    networks:
+      - trafficlog-network
+
+  sqlite-web:
+    image: ghcr.io/coleifer/sqlite-web:latest
+    container_name: trafficlogmanager-db-ui
+    ports:
+      - "8081:8080"
+    volumes:
+      - ./data:/data
+    command: trafficlogmanager.db
+    networks:
+      - trafficlog-network
+
+networks:
+  trafficlog-network:
+    driver: bridge
