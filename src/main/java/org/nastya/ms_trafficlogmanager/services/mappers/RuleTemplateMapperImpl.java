@@ -15,6 +15,8 @@ public class RuleTemplateMapperImpl implements RuleTemplateMapper {
         template.setProtocol(request.protocol());
         template.setPort(request.port());
         template.setAction(request.action());
+        template.setSource(request.source());
+        template.setDestination(request.destination());
 
         return template;
     }
@@ -24,5 +26,7 @@ public class RuleTemplateMapperImpl implements RuleTemplateMapper {
         template.setProtocol(request.protocol());
         template.setPort(request.port());
         template.setAction(request.action());
+        template.setSource(request.source());
+        template.setDestination(request.destination());
     }
 }

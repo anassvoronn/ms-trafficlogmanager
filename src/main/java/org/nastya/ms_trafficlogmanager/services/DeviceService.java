@@ -18,7 +18,7 @@ import java.util.random.RandomGenerator;
 @RequiredArgsConstructor
 public class DeviceService {
     private final DeviceRepository deviceRepository;
-    private final DeviceRuleService deviceRuleService;
+    private final RuleService deviceRuleService;
     private final RuleTemplateService ruleTemplateService;
 
     public Device create(String name, DeviceType type) {

@@ -16,14 +16,14 @@ import java.util.UUID;
 @Data
 @Entity
 @Table(
-        name = "device_rules",
+        name = "rules",
         uniqueConstraints = {
                 @UniqueConstraint(
                         columnNames = {"device_id", "template_id"}
                 )
         }
 )
-public class DeviceRule {
+public class Rule {
 
     @Id
     private UUID id;
@@ -44,17 +44,24 @@ public class DeviceRule {
 
     private Instant assignedAt;
 
-    protected DeviceRule() {
+    private Integer source;
+
+    private Integer destination;
+
+    protected Rule() {
     }
 
-    public DeviceRule(UUID uuid, UUID deviceId, UUID id, String name, Protocol protocol, Integer port, RuleAction action, Instant now) {
+    public Rule(UUID uuid, UUID deviceId, UUID templateId, String name, Protocol protocol, Integer port,
+                RuleAction action, Instant assignedAt, Integer source, Integer destination) {
         this.id = uuid;
         this.deviceId = deviceId;
-        this.templateId = id;
+        this.templateId = templateId;
         this.name = name;
         this.protocol = protocol;
         this.port = port;
         this.action = action;
-        this.assignedAt = now;
+        this.assignedAt = assignedAt;
+        this.source = source;
+        this.destination = destination;
     }
 }

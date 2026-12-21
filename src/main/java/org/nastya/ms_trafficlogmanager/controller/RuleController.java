@@ -1,9 +1,9 @@
 package org.nastya.ms_trafficlogmanager.controller;
 
 import lombok.RequiredArgsConstructor;
-import org.nastya.ms_trafficlogmanager.entity.DeviceRule;
+import org.nastya.ms_trafficlogmanager.entity.Rule;
 import org.nastya.ms_trafficlogmanager.records.AssignRuleRequest;
-import org.nastya.ms_trafficlogmanager.services.DeviceRuleService;
+import org.nastya.ms_trafficlogmanager.services.RuleService;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -16,12 +16,12 @@ import java.util.UUID;
 @RestController
 @RequestMapping("/api/devices/{deviceId}/rules")
 @RequiredArgsConstructor
-public class DeviceRuleController {
+public class RuleController {
 
-    private final DeviceRuleService deviceRuleService;
+    private final RuleService deviceRuleService;
 
     @PostMapping
-    public DeviceRule assignRule(@PathVariable UUID deviceId, @RequestBody AssignRuleRequest request) {
+    public Rule assignRule(@PathVariable UUID deviceId, @RequestBody AssignRuleRequest request) {
         return deviceRuleService.assignTemplate(deviceId, request.templateId());
     }
 

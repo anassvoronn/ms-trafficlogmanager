@@ -32,6 +32,10 @@ public class RuleTemplate {
 
     private Instant createdAt;
 
+    private Integer source;
+
+    private Integer destination;
+
     public RuleTemplate() {
     }
 }
