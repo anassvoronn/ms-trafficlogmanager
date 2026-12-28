@@ -24,7 +24,9 @@ public class DeviceController {
 
     @PostMapping
     public Device create(@RequestBody DeviceRequest request) {
-        return deviceService.create(request.name(), request.type());
+        return deviceService.create(
+                request.name(), request.type(),
+                request.tenantId(), request.firewallBrand());
     }
 
     @GetMapping("/{id}")
