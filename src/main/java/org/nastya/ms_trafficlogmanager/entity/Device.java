@@ -36,6 +36,9 @@ public class Device {
     @Column(nullable = false)
     private FirewallBrand firewallBrand;
 
+    protected Device() {
+    }
+
     public Device(UUID id, String name, DeviceType type, UUID tenantId, FirewallBrand firewallBrand) {
         this.id = id;
         this.name = name;

@@ -7,3 +7,11 @@ spring:
     hibernate:
       ddl-auto: update
     show-sql: true
+traffic-logs:
+  directory: C:/Vampyrrr/TrafficData
+logging:
+  file:
+    name: logs/trafficlogmanager.log
+  level:
+    root: INFO
+    org.nastya.trafficlogmanager: DEBUG
