@@ -43,17 +43,21 @@ public class TrafficLogGenerationService {
     public List<GenerationJob> startAll(GenerationRequest request) {
         validateRequest(request);
 
-        log.info("Starting generation for tenant={}, interval={} milliseconds", request.tenantId(), request.intervalMilliseconds());
+        log.info("Starting generation for all tenants. Interval={} ms, duration={} sec", request.intervalMilliseconds(), request.durationSeconds());
 
-        List<Device> devices = deviceService.getAllByTenantId(request.tenantId());
+        List<Device> devices = deviceService.getAll();
 
         if (devices.isEmpty()) {
-            throw new IllegalArgumentException("No devices found for tenant: " + request.tenantId());
+            throw new IllegalArgumentException("No devices found");
         }
+
+        log.info("Found {} devices across all tenants", devices.size());
 
         List<GenerationJob> jobs = new ArrayList<>();
 
         for (Device device : devices) {
+            log.info("Processing device={}, tenant={}", device.getId(), device.getTenantId());
+
             List<Rule> rules = deviceRuleService.getByDeviceId(device.getId());
 
             if (rules.isEmpty()) {
@@ -61,27 +65,29 @@ public class TrafficLogGenerationService {
                 continue;
             }
 
-            jobs.add(start(device, rules, request.intervalMilliseconds(), request.durationSeconds()));
+            GenerationJob job = start(device, rules, request.intervalMilliseconds(), request.durationSeconds());
+
+            jobs.add(job);
         }
 
-        log.info("Generation started for tenant={}. Jobs={}", request.tenantId(), jobs.size());
+        log.info("Generation started for all tenants. Jobs={}", jobs.size());
 
         return jobs;
     }
 
-    public List<GenerationJob> stop(UUID tenantId) {
+    public List<GenerationJob> stop() {
         List<GenerationJob> stoppedJobs = new ArrayList<>();
 
         for (GenerationRun run : activeJobs.values()) {
-            if (run.getTenantId().equals(tenantId)) {
-                run.finish(JobStatus.STOPPED);
-                stoppedJobs.add(run.getJob());
-            }
+            run.finish(JobStatus.STOPPED);
+            stoppedJobs.add(run.getJob());
         }
 
         if (stoppedJobs.isEmpty()) {
-            throw new IllegalArgumentException("No active generation jobs found for tenant: " + tenantId);
+            throw new IllegalArgumentException("No active generation jobs found");
         }
+
+        log.info("Stop requested for {} generation jobs", stoppedJobs.size());
 
         return stoppedJobs;
     }
@@ -116,10 +122,6 @@ public class TrafficLogGenerationService {
     private void validateRequest(GenerationRequest request) {
         if (request == null || request.intervalMilliseconds() <= 0) {
             throw new IllegalArgumentException("Interval must be positive");
-        }
-
-        if (request.tenantId() == null) {
-            throw new IllegalArgumentException("tenantId must not be null");
         }
 
         if (request.durationSeconds() <= 0) {

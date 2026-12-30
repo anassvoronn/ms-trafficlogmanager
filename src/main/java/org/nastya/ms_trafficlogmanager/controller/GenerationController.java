@@ -4,14 +4,12 @@ import lombok.RequiredArgsConstructor;
 import org.nastya.ms_trafficlogmanager.entity.GenerationJob;
 import org.nastya.ms_trafficlogmanager.records.GenerationRequest;
 import org.nastya.ms_trafficlogmanager.services.TrafficLogGenerationService;
-import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
-import java.util.UUID;
 
 @RestController
 @RequiredArgsConstructor
@@ -25,8 +23,8 @@ public class GenerationController {
         return generationService.startAll(request);
     }
 
-    @PostMapping("/stop/{tenantId}")
-    public List<GenerationJob> stop(@PathVariable UUID tenantId) {
-        return generationService.stop(tenantId);
+    @PostMapping("/stop")
+    public List<GenerationJob> stop() {
+        return generationService.stop();
     }
 }

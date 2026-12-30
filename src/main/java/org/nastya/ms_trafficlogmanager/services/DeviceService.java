@@ -15,6 +15,7 @@ import java.util.List;
 import java.util.SplittableRandom;
 import java.util.UUID;
 import java.util.random.RandomGenerator;
+
 @Slf4j
 @Service
 @RequiredArgsConstructor
@@ -43,10 +44,6 @@ public class DeviceService {
         Device device = new Device(UUID.randomUUID(), name, type, tenantId, firewallBrand);
 
         return deviceRepository.save(device);
-    }
-
-    public List<Device> getAllByTenantId(UUID tenantId) {
-        return deviceRepository.findAllByTenantId(tenantId);
     }
 
     public Device getById(UUID deviceId) {

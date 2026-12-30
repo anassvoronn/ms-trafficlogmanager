@@ -9,8 +9,7 @@ import org.nastya.ms_trafficlogmanager.entity.GenerationJob;
 import org.nastya.ms_trafficlogmanager.entity.Rule;
 import org.nastya.ms_trafficlogmanager.enums.JobStatus;
 
-import java.io.IOException;
-import java.io.UncheckedIOException;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Instant;
 import java.time.ZoneId;
@@ -73,10 +72,6 @@ public class GenerationRun {
         this.onComplete = onComplete;
     }
 
-    public UUID getTenantId() {
-        return device.getTenantId();
-    }
-
     public void start() {
         log.info("[{}] Starting generation. Duration={} seconds",
                 job.getId(), durationSeconds);
@@ -88,7 +83,10 @@ public class GenerationRun {
                 TimeUnit.MILLISECONDS
         );
 
-        durationTask = generationScheduler.schedule(() -> {log.info("[{}] Generation duration expired", job.getId());finish(JobStatus.COMPLETED);},
+        durationTask = generationScheduler.schedule(() -> {
+                    log.info("[{}] Generation duration expired", job.getId());
+                    finish(JobStatus.COMPLETED);
+                },
                 durationSeconds,
                 TimeUnit.SECONDS
         );
@@ -105,29 +103,29 @@ public class GenerationRun {
             virtualThreadExecutor.submit(() -> {
                 try {
                     Path path = createLogPath();
+                    Files.createDirectories(createDeviceDirectory());
+                    long count;
 
-                    long count = generator.generate(
-                            device.getId(),
-                            rules,
-                            ThreadLocalRandom.current(),
-                            trafficLog -> {
-                                try {
-                                    writer.write(path, trafficLog);
-                                } catch (IOException e) {
-                                    throw new UncheckedIOException(e);
-                                }
-                            },
-                            () -> !stopping.get()
-                    );
+                    try (TrafficLogWriter.LogFile logFile = writer.open(path)) {
+                        count = generator.generate(
+                                device.getId(),
+                                rules,
+                                ThreadLocalRandom.current(),
+                                logFile::write,
+                                () -> !stopping.get()
+                        );
+                    }
 
                     long total = generated.addAndGet(count);
                     job.setGeneratedLogs(total);
 
-                    log.info("[{}] Generation batch completed. Generated={}, total={}", job.getId(), count, total);
+                    log.info(
+                            "[{}] Generation batch completed. File={}, Generated={}, total={}",
+                            job.getId(), path, count, total
+                    );
 
                 } catch (Exception e) {
                     log.error("[{}] Failed to generate or write traffic logs", job.getId(), e);
-
                     finish(JobStatus.FAILED);
 
                 } finally {
@@ -152,14 +150,17 @@ public class GenerationRun {
                 + timestamp
                 + "_"
                 + UUID.randomUUID().toString().substring(0, 8)
-                + ".jsonl";
+                + ".json";
 
+        return createDeviceDirectory().resolve(fileName);
+    }
+
+    private Path createDeviceDirectory() {
         return Path.of(
                 outputDirectory,
                 device.getTenantId().toString(),
                 device.getFirewallBrand().name(),
-                device.getId().toString(),
-                fileName
+                device.getId().toString()
         );
     }
 
